@@ -1,7 +1,10 @@
 cmake_minimum_required(VERSION 3.15 FATAL_ERROR)
 # keep old policy for setting implicit link libraries
 # zlib causes issues in static builds otherwise
-cmake_policy(SET CMP0060 OLD)
+# CMP0060 OLD no longer supported in CMake 4.x
+if(CMAKE_VERSION VERSION_LESS "4.0.0")
+    cmake_policy(SET CMP0060 OLD)
+endif()
 project(foldseek C CXX)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/lib/foldseek/lib/mmseqs/cmake")
 
@@ -27,6 +30,9 @@ if(NOT ENABLE_PROSTT5)
     # force disable ProstT5 if its not manually specified by the user
     set(ENABLE_PROSTT5 0 CACHE INTERNAL "" FORCE)
 endif()
+
+option(USE_HIP "Build with HIP for AMD GPUs" OFF)
+
 add_subdirectory(lib/foldseek EXCLUDE_FROM_ALL)
 
 add_subdirectory(data)
