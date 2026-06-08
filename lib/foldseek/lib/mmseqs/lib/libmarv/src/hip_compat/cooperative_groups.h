@@ -13,6 +13,11 @@
 
 namespace cooperative_groups {
 
+// ROCm 7.14+ (TheRock nightlies) defines greater/less/plus natively in
+// amd_hip_cooperative_groups.h. Only provide our shim definitions on ROCm
+// versions that do not include them (ROCm 7.2.x stable and earlier).
+#if !defined(HIP_VERSION_MAJOR) || (HIP_VERSION_MAJOR < 7) || \
+    (HIP_VERSION_MAJOR == 7 && HIP_VERSION_MINOR < 4)
     template<class T>
     struct greater {
         __device__ T operator()(const T& a, const T& b) const { return a > b ? a : b; }
@@ -27,6 +32,7 @@ namespace cooperative_groups {
     struct plus {
         __device__ T operator()(const T& a, const T& b) const { return a + b; }
     };
+#endif
 
     // Shuffle an arbitrary trivially-copyable value across a tile by relaying
     // it as 32-bit words, so reduce() works for half2/uint as well as the

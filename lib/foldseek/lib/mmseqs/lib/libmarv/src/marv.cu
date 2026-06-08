@@ -2,6 +2,10 @@
 #include <string>
 #include <vector>
 
+#ifdef _WIN32
+#define strtok_r strtok_s
+#endif
+
 #include "hpc_helpers/all_helpers.cuh"
 #include "hpc_helpers/peer_access.cuh"
 
